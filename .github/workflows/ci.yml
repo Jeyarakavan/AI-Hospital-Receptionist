@@ -1,0 +1,49 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_PASSWORD: test, POSTGRES_DB: wehealth }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 20
+    env: { DEBUG: "true", DB_PASSWORD: test }
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: backend/requirements.txt }
+      - run: pip install -r requirements.txt
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py test tests
+      - name: Demo data loads into an empty database
+        run: python manage.py migrate && python manage.py seed_demo > /dev/null
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the whole system and check that it answers
+        run: |
+          printf 'SECRET_KEY=%s\nDB_PASSWORD=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 16)" > .env
+          docker compose up --build --detach
+          for i in $(seq 1 30); do curl -fs http://localhost:8000/api/health/ && break; sleep 2; done
+          curl -fs http://localhost:8000/ | grep -q '<div id="root">'
+          asset=$(curl -fs http://localhost:8000/ | grep -o '/assets/index-[^"]*\.js' | head -1)
+          curl -fsI "http://localhost:8000$asset" | grep -i 'content-type: text/javascript'
+      - if: failure()
+        run: docker compose logs

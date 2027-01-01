@@ -1,0 +1,12 @@
+{
+  "name": "wehealth",
+  "description": "Skills for the WeHealth open-source hospital management system.",
+  "owner": { "name": "Jeyarakavan", "email": "jeyagandan74@gmail.com" },
+  "plugins": [
+    {
+      "name": "wehealth-hms",
+      "source": "./plugins/wehealth-hms",
+      "description": "Set up, explain and safely extend the WeHealth hospital management system."
+    }
+  ]
+}
