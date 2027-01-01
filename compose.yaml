@@ -1,0 +1,40 @@
+# Set SECRET_KEY and DB_PASSWORD in a file named .env next to this one. See README.md.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: wehealth
+      POSTGRES_USER: wehealth
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes: [data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wehealth -d wehealth"]
+      interval: 5s
+      retries: 20
+  web:
+    build: .
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+      DEBUG: "false"
+      # Use true behind a proxy that provides HTTPS. Never serve real patients without HTTPS.
+      HTTPS: ${HTTPS:-false}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-http://localhost:8000}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8000}
+      DB_HOST: db
+      DB_NAME: wehealth
+      DB_USER: wehealth
+      DB_PASSWORD: ${DB_PASSWORD}
+      TIME_ZONE: ${TIME_ZONE:-Asia/Colombo}
+      PHN_POI: ${PHN_POI:-WH22}
+      AI_ENABLED: ${AI_ENABLED:-false}
+      EMAIL_HOST: ${EMAIL_HOST:-}
+      EMAIL_PORT: ${EMAIL_PORT:-587}
+      EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+      EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
+      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-WeHealth <no-reply@example.org>}
+    ports: ["8000:8000"]
+volumes:
+  data:

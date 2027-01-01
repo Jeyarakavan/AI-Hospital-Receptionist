@@ -1,0 +1,10 @@
+.git
+.github
+docs
+plugins
+node_modules
+dist
+**/.venv
+**/.env
+**/__pycache__
+**/staticfiles

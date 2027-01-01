@@ -1,0 +1,14 @@
+name: Accessibility barrier
+description: A page is hard or impossible for you to use.
+labels: [accessibility]
+body:
+  - type: textarea
+    id: barrier
+    attributes: { label: What were you trying to do, and what stopped you? }
+    validations: { required: true }
+  - type: input
+    id: page
+    attributes: { label: Page }
+  - type: input
+    id: tools
+    attributes: { label: Device, browser and assistive technology }

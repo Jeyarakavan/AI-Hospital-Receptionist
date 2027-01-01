@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Atkinson Hyperlegible", "Noto Sans Tamil", "Noto Sans Sinhala", "Nirmala UI", sans-serif;
+  --font-display: "Overpass", "Noto Sans Tamil", "Noto Sans Sinhala", "Nirmala UI", sans-serif;
+  --color-plum: #3b1f4e;
+  --color-plum-dark: #2a1439;
+  --color-plum-soft: #ece6f1;
+  --color-lagoon: #0b7f9e;
+  --color-lagoon-bright: #5cc8e0;
+  --color-lagoon-soft: #e0f2f7;
+  --color-floor: #f1f3f6;
+  --color-line: #d5d9e0;
+  --color-ink: #241a2e;
+  --color-muted: #5b5566;
+  /* Red, yellow and green belong to triage and safety. Never use them as decoration. */
+  --color-red: #b3261e;
+  --color-red-soft: #fbe7e5;
+  --color-yellow: #ffd02e;
+  --color-yellow-soft: #fff5cf;
+  --color-green: #1c7a45;
+  --color-green-soft: #e2f3e8;
+}
+
+@layer base {
+  html { color: var(--color-ink); background: var(--color-floor); -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font-sans); line-height: 1.5; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 800; line-height: 1.15; text-wrap: balance; }
+  h1 { font-size: 1.75rem; letter-spacing: -0.015em; }
+  h2 { font-size: 1.2rem; }
+  h3 { font-size: 1rem; }
+  button, [role="button"], summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-lagoon); outline-offset: 2px; border-radius: 4px; }
+  .on-plum :focus-visible { outline-color: var(--color-lagoon-bright); }
+  dialog { margin: auto; color: inherit; }
+  dialog::backdrop { background: rgb(36 26 46 / 0.55); }
+  table { font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+@layer components {
+  .control {
+    @apply w-full rounded-md border border-[#8b8595] bg-white px-3 py-2 text-base;
+  }
+  .control[aria-invalid="true"] { @apply border-2 border-red; }
+  .panel { @apply rounded-lg border border-line bg-white; }
+}
+
+/* The wayfinding line draws itself once, when the home page opens. */
+.draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.6s ease-out 0.2s forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+@media print {
+  .no-print, nav, aside, header.app { display: none !important; }
+  html { background: white; }
+}

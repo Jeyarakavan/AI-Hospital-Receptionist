@@ -1,0 +1,30 @@
+name: Something is wrong
+description: A page, rule or calculation does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**Never include real patient data.** For a security problem, follow SECURITY.md instead."
+  - type: textarea
+    id: happened
+    attributes: { label: What happened?, description: What did you do, and what did you see? }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: What should happen? }
+    validations: { required: true }
+  - type: dropdown
+    id: role
+    attributes:
+      label: Who were you signed in as?
+      options: [Not signed in, Patient, Receptionist, Nurse, Doctor, Laboratory, Pharmacist, Cashier, Administrator]
+    validations: { required: true }
+  - type: dropdown
+    id: harm
+    attributes:
+      label: Could this harm a patient in real use?
+      options: ["No", "Yes", "Not sure"]
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Version or commit, and browser }
